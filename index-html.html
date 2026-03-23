@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SMC Scalper Pro - Zonas Automáticas</title>
+    <style>
+        :root { --bg: #0c0d10; --side: #131722; --accent: #2962ff; --sell: #f23645; --buy: #089981; }
+        body { margin: 0; background: var(--bg); color: white; font-family: 'Inter', sans-serif; display: flex; height: 100vh; overflow: hidden; }
+        #sidebar { width: 320px; background: var(--side); border-right: 1px solid #2a2e39; padding: 20px; display: flex; flex-direction: column; gap: 15px; box-sizing: border-box; }
+        .price-live { font-size: 32px; font-weight: bold; text-align: center; color: var(--accent); }
+        .signal-btn { width: 100%; padding: 15px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; background: #2a2e39; color: white; text-align: center; }
+        #chart-area { flex-grow: 1; position: relative; }
+        .active-sell { background: var(--sell) !important; box-shadow: 0 0 15px rgba(242, 54, 69, 0.4); }
+        .active-buy { background: var(--buy) !important; box-shadow: 0 0 15px rgba(8, 153, 129, 0.4); }
+    </style>
+</head>
+<body>
+
+<aside id="sidebar">
+    <div style="text-align: center; font-size: 11px; color: #838486;">XAUUSD SCALPER TERMINAL</div>
+    <div id="price" class="price-live">0.00</div>
+    
+    <div id="signal-btn" class="signal-btn">ANALIZANDO ESTRUCTURA...</div>
+
+    <div style="background: #1e222d; padding: 15px; border-radius: 8px; font-size: 13px;">
+        <strong style="color: #ffeb3b;">Niveles de Interés (SMC):</strong><br>
+        <ul style="margin: 10px 0; padding-left: 20px; color: #b2b5be;">
+            <li>Premium (Venta): $4,438.77</li>
+            <li>Equilibrio: $4,417.75</li>
+            <li>Discount (Compra): $4,409.08</li>
+        </ul>
+    </div>
+
+    <div style="font-size: 12px; color: #5d606b; margin-top: auto;">
+        Manual: Si las etiquetas BOS/CHoCH no aparecen, presiona el botón "Indicadores" en el gráfico y busca "Smart Money Concepts".
+    </div>
+</aside>
+
+<main id="chart-area">
+    <div id="tradingview_widget" style="height: 100%;"></div>
+</main>
+
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<script type="text/javascript">
+    const widget = new TradingView.widget({
+        "autosize": true,
+        "symbol": "OANDA:XAUUSD",
+        "interval": "15",
+        "timezone": "Etc/UTC",
+        "theme": "dark",
+        "style": "1",
+        "locale": "es",
+        "toolbar_bg": "#f1f3f6",
+        "enable_publishing": false,
+        "withdateranges": true,
+        "hide_side_toolbar": false,
+        "allow_symbol_change": true,
+        "details": true,
+        "studies": [
+            "STD;Smart_Money_Concepts" // Intento de carga de script SMC estándar
+        ],
+        "container_id": "tradingview_widget"
+    });
+
+    // Lógica de validación según tu análisis de imagen
+    async function checkSignal() {
+        try {
+            const res = await fetch('https://min-api.cryptocompare.com/data/price?fsym=PAXG&tsyms=USD');
+            const json = await res.json();
+            const p = json.USD;
+            document.getElementById('price').innerText = p.toFixed(2);
+            
+            const btn = document.getElementById('signal-btn');
+            
+            // Si el precio entra en zona de 0.786 Fibonacci ($4,438)
+            if (p >= 4438.77) {
+                btn.innerText = "CONFIRMACIÓN VENTA (POI)";
+                btn.className = "signal-btn active-sell";
+            } else if (p <= 4409.08) {
+                btn.innerText = "CONFIRMACIÓN COMPRA (BOS)";
+                btn.className = "signal-btn active-buy";
+            } else {
+                btn.innerText = "BUSCANDO CONFLUENCIA...";
+                btn.className = "signal-btn";
+            }
+        } catch(e) {}
+    }
+    setInterval(checkSignal, 3000);
+</script>
+</body>
+</html>
